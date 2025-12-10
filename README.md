@@ -4,7 +4,7 @@ Sistema de gestión para clubes deportivos diseñado para controlar membresías,
 
 ## Código
 
-- [SportsClubMembership](/sportsclubmembership)
+[SportsClubMembership](/SportsClubMembership)
 
 ## Objetivo del Proyecto
 
