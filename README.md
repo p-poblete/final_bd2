@@ -2,17 +2,9 @@
 
 Sistema de gestión para clubes deportivos diseñado para controlar membresías, vencimientos, accesos y pagos, utilizando transacciones y automatizaciones con triggers.
 
-## Tabla de Contenidos
+## Código
 
-- [SportsClubMembership](#sportsclubmembership)
-- [Tabla de Contenidos](#tabla-de-contenidos)
-- [Objetivo del Proyecto](#objetivo-del-proyecto)
-- [Tecnologías Utilizadas](#tecnologías-utilizadas)
-- [Requisitos Funcionales](#requisitos-funcionales)
-- [Instalación y Uso](#instalación-y-uso)
-- [Contribución](#contribución)
-- [Licencia](#licencia)
-- [Autor](#autor)
+- [SportsClubMembership](/sportsclubmembership)
 
 ## Objetivo del Proyecto
 
