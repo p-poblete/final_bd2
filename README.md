@@ -2,6 +2,14 @@
 
 Sistema de gestión para clubes deportivos diseñado para controlar membresías, vencimientos, accesos y pagos, utilizando transacciones y automatizaciones con triggers.
 
+## Autor
+
+Piero Fabricio Poblete Andía
+
+## Universidad
+
+Universidad La Salle Arequipa
+
 ## Código
 
 [SportsClubMembership](/SportsClubMembership)
