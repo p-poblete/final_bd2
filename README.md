@@ -46,12 +46,18 @@ Requisitos:
 
    Ejecútalo con `psql`, sobre una base sin estas tablas. No uses la herramienta de consultas de pgAdmin para lanzar el archivo completo, porque `CREATE DATABASE` no puede ejecutarse dentro de una transacción.
 
-   `psql` mostrará algunos errores de las consultas de ejemplo y de la sección final (índices y reportes que usan nombres que no existen en el esquema). Las tablas, las funciones y el trigger se crean igualmente. El script deja además un socio de ejemplo.
+   El script se ejecuta sin errores y deja un socio de ejemplo con sus membresías y un pago. Si creaste la base con una versión anterior del script, ejecuta antes `DROP FUNCTION pagar_membresia(INT, NUMERIC, VARCHAR);` y vuelve a crear la función `pagar_membresia`.
 
-3. Configurar la conexión. La cadena está escrita en el código, en [`DbConnectionFactory.cs`](SportsClubMembership/SportsClubMembership/Data/DbConnectionFactory.cs). Cambia `Password` (y `Host`, `Port`, `Username` o `Database` si hace falta) por los de tu servidor:
+3. Configurar la conexión. La aplicación la lee de la variable de entorno `SPORTSCLUB_DB` y muestra un error si falta. En PowerShell (ajusta los valores a tu servidor):
 
-   ```text
-   Host=localhost;Port=5432;Username=postgres;Password=TU_CONTRASEÑA;Database=postgres;
+   ```powershell
+   $env:SPORTSCLUB_DB = "Host=localhost;Port=5432;Username=postgres;Password=TU_CONTRASEÑA;Database=postgres"
+   ```
+
+   Así vale solo para esa ventana. Para dejarla guardada en tu usuario (necesario si abres la solución con Visual Studio; reinícialo después):
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("SPORTSCLUB_DB", $env:SPORTSCLUB_DB, "User")
    ```
 
 4. Compilar y ejecutar:
@@ -84,7 +90,6 @@ SportsClubMembership/
 
 Proyecto académico.
 
-- La cadena de conexión no se lee de un archivo de configuración.
 - No hay un proceso programado que suspenda o marque las membresías vencidas; el acceso se deniega al comparar la fecha de fin.
 - Las fotos se guardan en la carpeta `Fotos` junto al ejecutable.
 

@@ -13,9 +13,7 @@ namespace SportsClubMembership
 
         private void btnTest_Click(object sender, EventArgs e)
         {
-            string connString = "Host=localhost;Port=5432;Username=postgres;Password=TU_CONTRASEÑA;Database=postgres";
-
-            using var conn = new NpgsqlConnection(connString);
+            using var conn = new SportsClubMembership.Data.DbConnectionFactory().GetConnection();
             try
             {
                 conn.Open();

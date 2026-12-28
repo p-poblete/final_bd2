@@ -154,13 +154,6 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$ LANGUAGE plpgsql;
 
--- uso
-
-SELECT renovar_membresia(
-    12,
-    1
-);
-
 -- Pagar memebresia
 
 CREATE OR REPLACE FUNCTION pagar_membresia(
@@ -168,8 +161,9 @@ CREATE OR REPLACE FUNCTION pagar_membresia(
     p_monto NUMERIC(10,2),
     p_metodo VARCHAR
 )
-RETURNS VOID AS $$
+RETURNS INT AS $$
 DECLARE
+    v_id_pago INT;
     v_id_miembro INT;
     v_estado_actual VARCHAR(20);
 BEGIN
@@ -184,7 +178,8 @@ BEGIN
     END IF;
 
     INSERT INTO pagos(id_miembro, id_membresia, monto, metodo)
-    VALUES (v_id_miembro, p_id_membresia, p_monto, p_metodo);
+    VALUES (v_id_miembro, p_id_membresia, p_monto, p_metodo)
+    RETURNING id INTO v_id_pago;
 
     IF v_estado_actual = 'Pendiente' THEN
         UPDATE membresias
@@ -200,18 +195,12 @@ BEGIN
         'Generada'
     );
 
+    RETURN v_id_pago;
+
 EXCEPTION WHEN OTHERS THEN
     RAISE EXCEPTION 'Error al registrar pago: %', SQLERRM;
 END;
 $$ LANGUAGE plpgsql;
-
--- uso
-
-SELECT pagar_membresia(
-	55,
-	80,
-	'Efectivo'
-);
 
 -- Registrar Nuevo Miembro
 
@@ -283,6 +272,19 @@ SELECT registrar_nuevo_miembro(
     'carlos@gmail.com',
     'Av. Lima 321',
     'fotos/carlos.jpg'
+);
+
+-- Renovar la membresia del miembro de ejemplo
+SELECT renovar_membresia(
+    (SELECT id FROM miembros WHERE dni = '87454321'),
+    1
+);
+
+-- Pagar la membresia recien creada
+SELECT pagar_membresia(
+    (SELECT max(id) FROM membresias),
+    80,
+    'Efectivo'
 );
 
 -- Verificar Acceso
@@ -412,10 +414,6 @@ EXECUTE FUNCTION generar_alertas_vencimiento();
 ----- Optimizacion -----
 ------------------------
 
--- Para filtrar membresías por estado y fecha
-CREATE INDEX idx_membresias_estado ON membresias(estado);
-CREATE INDEX idx_membresias_fecha_venc ON membresias(fecha_vencimiento);
-
 -- Para unir pagos y filtrar por fechas
 CREATE INDEX idx_pagos_fecha ON pagos(fecha_pago);
 CREATE INDEX idx_pagos_miembro ON pagos(id_miembro);
@@ -424,23 +422,23 @@ CREATE INDEX idx_pagos_miembro ON pagos(id_miembro);
 CREATE INDEX idx_membresias_miembro ON membresias(id_miembro);
 
 -- Para accesos x fecha
-CREATE INDEX idx_accesos_fecha ON accesos(fecha_acceso);
+CREATE INDEX idx_accesos_fecha ON accesos(fecha);
 
 -- Membresias Activas
 SELECT m.id,
        m.nombre,
        m.apellido_paterno,
        mb.fecha_inicio,
-       mb.fecha_vencimiento
+       mb.fecha_fin
 FROM miembros m
 JOIN membresias mb ON m.id = mb.id_miembro
-WHERE mb.estado = 'ACTIVA';
+WHERE mb.estado = 'Activo';
 
 -- Membresias Vencidas
-SELECT m.id, m.nombre, m.apellido_paterno, mb.estado, mb.fecha_vencimiento
+SELECT m.id, m.nombre, m.apellido_paterno, mb.estado, mb.fecha_fin
 FROM miembros m
 JOIN membresias mb ON m.id = mb.id_miembro
-WHERE mb.estado <> 'ACTIVA';
+WHERE mb.estado <> 'Activo';
 
 -- Ingresos x mes
 SELECT date_trunc('month', fecha_pago) AS mes,
@@ -454,7 +452,7 @@ SELECT tp.nombre AS tipo,
        SUM(p.monto) AS total
 FROM pagos p
 JOIN membresias mb ON p.id_membresia = mb.id
-JOIN tipo_membresia tp ON mb.id_tipo = tp.id
+JOIN tipos_membresia tp ON mb.id_tipo = tp.id
 GROUP BY tp.nombre
 ORDER BY total DESC;
 
