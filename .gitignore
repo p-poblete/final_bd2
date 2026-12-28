@@ -1,0 +1,8 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Compilados .NET (incluye las fotos que la app copia en bin/.../Fotos)
+[Bb]in/
+[Oo]bj/

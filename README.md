@@ -1,56 +1,95 @@
 # SportsClubMembership
 
-Sistema de gestión para clubes deportivos diseñado para controlar membresías, vencimientos, accesos y pagos, utilizando transacciones y automatizaciones con triggers.
+Aplicación de escritorio (C# Windows Forms y PostgreSQL) para que un club deportivo gestione socios, membresías, pagos y control de acceso. Proyecto final de Base de Datos II.
 
-## Autor
+## Funciones principales
 
-Piero Fabricio Poblete Andía
+- Registrar socios, con foto opcional, junto con su primera membresía (queda como `Pendiente`).
+- Listar y editar socios.
+- Renovar membresías (mensual, trimestral, semestral o anual).
+- Registrar el pago de membresías pendientes, lo que las activa.
+- Procesar accesos: se permite solo con la membresía `Activo` y sin vencer; cada intento queda registrado.
 
-## Universidad
+En la base de datos:
 
-Universidad La Salle Arequipa
+- Funciones PL/pgSQL para registrar, renovar, pagar y procesar accesos.
+- Trigger que, al crear o cambiar la fecha de fin de una membresía, guarda alertas de vencimiento en la tabla `alertas` (no se envían).
+- Índices sobre membresías y pagos.
 
-## Código
+## Tecnologías
 
-[SportsClubMembership](/SportsClubMembership)
+C#, .NET 8 (`net8.0-windows`), Windows Forms, PostgreSQL y Npgsql 10.0.0.
 
-## Objetivo del Proyecto
+## Requisitos e instalación
 
-El objetivo principal de este proyecto es desarrollar una solución robusta para la administración integral de clubes deportivos. El sistema se enfoca en:
+Requisitos:
 
-*   Controlar el estado de las membresías de los socios.
-*   Automatizar los procesos de renovación y suspensión mediante triggers y jobs programados.
-*   Garantizar la integridad de los datos financieros mediante el uso de transacciones.
-*   Optimizar la recuperación de información crítica mediante índices.
+- Windows.
+- [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) o superior, con el runtime de escritorio de .NET 8. Como alternativa, Visual Studio 2022 con la carga de trabajo "Desarrollo de escritorio de .NET".
+- PostgreSQL en `localhost:5432`, con `psql` disponible en el `PATH`.
 
-## Tecnologías Utilizadas
+1. Clonar el repositorio:
 
-El proyecto `SportsClubMembership` ha sido desarrollado utilizando las siguientes tecnologías y herramientas:
+   ```powershell
+   git clone https://github.com/p-poblete/final_bd2.git
+   cd final_bd2
+   ```
 
-*   **Lenguaje de Programación:** C#
-*   **Base de Datos:** PostgreSQL
-*   **Herramientas/Librerías:** Npgsql (para conectividad con PostgreSQL), Windows Forms (para la interfaz de usuario).
+2. Crear las tablas, funciones y trigger (PowerShell):
 
-## Requisitos Funcionales
+   ```powershell
+   $env:PGCLIENTENCODING = "UTF8"
+   psql -U postgres -d postgres -f SportsClub.sql
+   ```
 
-El sistema cumple con los siguientes requisitos funcionales clave:
+   La aplicación usa la base `postgres`, así que las tablas deben crearse ahí. El script también crea una base `SportsClub` que la aplicación no utiliza.
 
-*   **Gestión Transaccional:** Implementación de transacciones para asegurar la consistencia en los procesos de renovación y pago de membresías.
-*   **Optimización de Consultas:** Creación de índices en campos críticos como fechas de vencimiento y estados de membresía para optimizar el rendimiento.
-*   **Automatización con Triggers:** Desarrollo de triggers en la base de datos para generar notificaciones automáticas sobre próximos vencimientos.
-*   **Control de Acceso:** Módulo de validación de acceso que verifica el estado actual y la vigencia de la membresía del socio.
-*   **Jobs Programados:** Implementación de tareas programadas (jobs) para la suspensión automática y masiva de membresías vencidas.
-*   **Reportes:** Consultas optimizadas para la generación de reportes de ingresos y estados de membresías activas/inactivas.
+   Ejecútalo con `psql`, sobre una base sin estas tablas. No uses la herramienta de consultas de pgAdmin para lanzar el archivo completo, porque `CREATE DATABASE` no puede ejecutarse dentro de una transacción.
 
-## Instalación y Uso
+   `psql` mostrará algunos errores de las consultas de ejemplo y de la sección final (índices y reportes que usan nombres que no existen en el esquema). Las tablas, las funciones y el trigger se crean igualmente. El script deja además un socio de ejemplo.
 
-**Aquí debes describir brevemente cómo clonar el repositorio, abrir el proyecto en Visual Studio, configurar la cadena de conexión a la base de datos PostgreSQL y ejecutar la aplicación Windows Forms.**
+3. Configurar la conexión. La cadena está escrita en el código, en [`DbConnectionFactory.cs`](SportsClubMembership/SportsClubMembership/Data/DbConnectionFactory.cs). Cambia `Password` (y `Host`, `Port`, `Username` o `Database` si hace falta) por los de tu servidor:
 
-```bash
-# Clonar el repositorio
-git clone github.com
+   ```text
+   Host=localhost;Port=5432;Username=postgres;Password=TU_CONTRASEÑA;Database=postgres;
+   ```
 
-# Navegar al directorio del proyecto
-cd SportsClubMembership
+4. Compilar y ejecutar:
 
-# Abrir la solución (.sln) en Visual Studio y compilar.
+   ```powershell
+   dotnet run --project SportsClubMembership/SportsClubMembership
+   ```
+
+   En Visual Studio: abrir `SportsClubMembership/SportsClubMembership.sln` y pulsar F5.
+
+## Tests
+
+No hay tests automatizados. El flujo de [GitHub Actions](.github/workflows/build.yml) solo compila la solución.
+
+## Estructura
+
+```text
+SportsClub.sql              Esquema, funciones, trigger y consultas
+SportsClubMembership/
+  SportsClubMembership.sln
+  SportsClubMembership/
+    Data/                   Conexión a PostgreSQL
+    Models/                 Entidades
+    Services/               Consultas y llamadas a las funciones
+    Forms/                  Pantallas
+    Utils/                  Estilos de la interfaz
+```
+
+## Estado y limitaciones
+
+Proyecto académico.
+
+- La cadena de conexión no se lee de un archivo de configuración.
+- No hay un proceso programado que suspenda o marque las membresías vencidas; el acceso se deniega al comparar la fecha de fin.
+- Las fotos se guardan en la carpeta `Fotos` junto al ejecutable.
+
+## Autoría y licencia
+
+Piero Fabricio Poblete Andía, Universidad La Salle Arequipa.
+
+Licencia [MIT](LICENSE).
